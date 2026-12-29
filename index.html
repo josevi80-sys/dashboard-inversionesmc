@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Inversiones María</title>
 <script src="https://unpkg.com/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>if(typeof Chart==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"><\/script>')}</script>
@@ -177,9 +177,10 @@ tr:hover td { background: rgba(34,211,238,0.03); }
 
 /* ── LOGIN ── */
 .login-overlay {
-  position: fixed; inset: 0; z-index: 9999; background: var(--bg);
+  position: fixed; inset: 0; width: 100%; height: 100dvh; z-index: 9999; background: var(--bg);
   display: flex; align-items: center; justify-content: center;
   flex-direction: column; gap: 24px; padding: 16px;
+  overflow: hidden; touch-action: none; overscroll-behavior: none;
 }
 .login-overlay::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -194,7 +195,7 @@ tr:hover td { background: rgba(34,211,238,0.03); }
 .login-box .login-logo {
   width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 20px;
   background: linear-gradient(135deg, var(--cyan), #0891b2); display: flex;
-  align-items: center; justify-content: center; font-size: 26px; font-weight: 800;
+  align-items: center; justify-content: center; font-size: 16px; font-weight: 800;
   color: var(--bg); font-family: 'Outfit', sans-serif; box-shadow: 0 0 32px rgba(34,211,238,0.25);
 }
 .login-box h2 {
