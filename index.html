@@ -23,7 +23,7 @@
   --amber: #fbbf24; --amber-dim: rgba(251,191,36,0.1);
   --purple: #a78bfa; --purple-dim: rgba(167,139,250,0.1);
   --rose: #fb7185;
---t1: #ffffff; --t2: #f1f5f9; --t3: #ffffff; --t4: #1e293b;
+  --t1: #ffffff; --t2: #f1f5f9; --t3: #ffffff; --t4: #1e293b;
   --radius: 14px; --radius-sm: 8px;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -51,7 +51,7 @@ body::before {
   color: var(--bg); font-family: 'Outfit', sans-serif; box-shadow: 0 0 24px rgba(34,211,238,0.2);
 }
 .header h1 { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
-.header .sub { font-size: 10px; color: var(--t3); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+.header .sub { font-size: 10px; font-weight: 600; color: var(--t3); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
 .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); margin-right: 6px; animation: pulse 2s infinite; }
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
 
@@ -83,7 +83,7 @@ body::before {
 .kpi.cyan::after { background: var(--cyan); } .kpi.green::after { background: var(--green); }
 .kpi.red::after { background: var(--red); } .kpi.amber::after { background: var(--amber); }
 .kpi.purple::after { background: var(--purple); }
-.kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--t3); margin-bottom: 8px; }
+.kpi-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.4px; color: var(--t3); margin-bottom: 8px; }
 .kpi-value { font-family: 'Outfit', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -1px; }
 .kpi-sub { font-size: 11px; color: var(--t2); margin-top: 4px; }
 .kpi-dot { position: absolute; top: 18px; right: 20px; width: 8px; height: 8px; border-radius: 50%; }
@@ -381,16 +381,13 @@ function parseCSV(text) {
 function toNum(v) {
   if (!v || v === '' || v === '""') return 0;
   v = v.replace(/"/g, '');
-  // Remove €, %, currency symbols, spaces
   v = v.replace(/[€$£%\s]/g, '');
-  // Google Sheets CSV uses "1,234.56" format (comma=thousands, dot=decimal)
   v = v.replace(/,/g, '');
   const n = parseFloat(v);
   return isNaN(n) ? 0 : n;
 }
 
 function toNumPct(v) {
-  // For values already formatted as percentages like "-9.06%"
   if (!v || v === '' || v === '""') return 0;
   v = v.replace(/"/g, '').replace(/[€$£%\s]/g, '').replace(/,/g, '');
   const n = parseFloat(v);
@@ -542,7 +539,7 @@ function makeChart(id, config) {
   if (charts[id]) { charts[id].destroy(); }
   const ctx = document.getElementById(id);
   if (!ctx) return;
-  Chart.defaults.color = '#94a3b8';
+  Chart.defaults.color = '#f1f5f9';
   Chart.defaults.borderColor = '#1c2842';
   Chart.defaults.font.family = "'IBM Plex Mono', monospace";
   Chart.defaults.font.size = 11;
@@ -605,14 +602,12 @@ function renderResumen() {
   const divT = Object.values(STATE.dividendos).reduce((s, d) => s + d.total, 0);
   const gpConDiv = gpT + divT;
 
-  // Rentabilidad anualizada (CAGR con dividendos)
-  const inicioCartera = new Date(2023, 3, 17); // 17 Abril 2023
+  const inicioCartera = new Date(2023, 3, 17);
   const hoy = new Date();
   const anios = (hoy - inicioCartera) / (365.25 * 24 * 60 * 60 * 1000);
   const totalReturnRatio = (totalAct + divT) / totalInv;
   const cagr = (Math.pow(totalReturnRatio, 1 / anios) - 1) * 100;
 
-// Dividendos cobrados en lo que va de año
   const anioActual = hoy.getFullYear();
   const divAnio = STATE.dividendos[anioActual]?.total || 0;
   const mediaMensualAnio = divAnio / (hoy.getMonth() + 1);
@@ -626,23 +621,19 @@ function renderResumen() {
     { label: `Dividendos ${anioActual}`, value: fmtE(divAnio), color: 'var(--amber)', dotColor: 'var(--amber)', accent: 'amber', sub: `Media: ${fmtE(mediaMensualAnio)}/mes` },
   ]);
 
-  // Sector chart
   const sectorMap = {};
   c.forEach(x => { sectorMap[x.sector] = (sectorMap[x.sector]||0) + x.valorActual; });
   const sLabels = Object.keys(sectorMap).sort((a,b) => sectorMap[b]-sectorMap[a]);
   makeChart('chart-sector', doughnutConfig(sLabels, sLabels.map(s => Math.round(sectorMap[s]))));
 
-  // Broker chart
   const brokerMap = {};
   c.forEach(x => { brokerMap[x.broker] = (brokerMap[x.broker]||0) + x.valorActual; });
   const bLabels = Object.keys(brokerMap);
   makeChart('chart-broker', doughnutConfig(bLabels, bLabels.map(b => Math.round(brokerMap[b]))));
 
-  // Div annual
   const divYears = Object.keys(STATE.dividendos).sort();
   makeChart('chart-div-anual', barConfig(divYears, divYears.map(y => STATE.dividendos[y].total), PALETTE.slice(0, divYears.length)));
 
-  // Div accumulated
   let acc = 0;
   const accLabels = [], accData = [];
   divYears.forEach(y => {
@@ -668,7 +659,6 @@ function renderResumen() {
     }
   });
 
-  // Positions table in resumen
   const sortedByGP = [...c].sort((a, b) => b.gp - a.gp);
   let posHtml = `<thead><tr><th>Símbolo</th><th>Acciones</th><th>Invertido</th><th>Valor actual</th><th>Var. día %</th><th>Var. día €</th><th>G/P €</th><th>Rent. %</th><th>Total Ret.</th><th>Peso</th></tr></thead><tbody>`;
   sortedByGP.forEach(x => {
@@ -689,7 +679,6 @@ function renderResumen() {
   posHtml += '</tbody>';
   document.getElementById('table-resumen-pos').innerHTML = posHtml;
 
-  // Top winners / losers
   const sorted = [...c].sort((a, b) => b.gp - a.gp);
   document.getElementById('top-winners').innerHTML = sorted.slice(0, 4).map(x => `
     <div class="rank-item">
@@ -735,7 +724,6 @@ function renderCartera() {
   html += '</tbody>';
   document.getElementById('table-cartera').innerHTML = html;
 
-  // GP bar chart
   const colors = c.map(x => x.gp >= 0 ? COLORS.green : COLORS.red);
   makeChart('chart-gp-bar', barConfig(c.map(x => x.simbolo), c.map(x => Math.round(x.gp)), colors, true));
 }
@@ -753,7 +741,6 @@ function renderDividendos() {
     { label: 'Media mensual 2025', value: fmtE(y25/12), color: 'var(--purple)', dotColor: 'var(--purple)', accent: 'purple' },
   ]);
 
-  // Year filter buttons
   const years = Object.keys(divs).sort();
   const filtersEl = document.getElementById('filters-div-year');
   filtersEl.innerHTML = '<span>Año:</span>' + years.map(y =>
@@ -766,14 +753,11 @@ function renderDividendos() {
   document.getElementById('title-div-mensual').textContent = `Dividendos mensuales ${STATE.divYear}`;
   document.getElementById('title-div-activo').textContent = `Dividendos por activo ${STATE.divYear}`;
 
-  // Monthly bar
   makeChart('chart-div-mensual', barConfig(MESES, dy.mensual, COLORS.amber));
 
-  // By asset doughnut
   const aLabels = Object.keys(dy.porActivo).sort((a,b) => dy.porActivo[b]-dy.porActivo[a]);
   makeChart('chart-div-activo', doughnutConfig(aLabels, aLabels.map(a => dy.porActivo[a])));
 
-  // Table
   let html = `<thead><tr><th>Activo</th>${MESES.map(m=>`<th>${m}</th>`).join('')}<th style="color:var(--amber)">Total</th></tr></thead><tbody>`;
   Object.entries(dy.porActivo).sort((a,b)=>b[1]-a[1]).forEach(([activo, total]) => {
     const item = findDivItem(activo);
@@ -787,14 +771,11 @@ function renderDividendos() {
   html += '</tbody>';
   document.getElementById('table-dividendos').innerHTML = html;
 
-  // Evolution bar
   makeChart('chart-div-evol', barConfig(years, years.map(y => divs[y].total), PALETTE.slice(0, years.length)));
 }
 
 function findDivItem(activo) {
-  // Return monthly array for an activo from raw parsed data
-  // We'll search through the stored dividend detail
-  return null; // monthly detail not stored per-activo currently, table shows totals
+  return null;
 }
 
 function renderOperaciones() {
@@ -806,7 +787,6 @@ function renderOperaciones() {
   const compras = allOps.filter(o => o.operacion === 'compra').length;
   const ventas = allOps.filter(o => o.operacion === 'venta').length;
 
-  // Filters
   const brokers = [...new Set(allOps.map(o => o.broker))].filter(Boolean);
   document.getElementById('filters-ops').innerHTML = `
     <span>Tipo:</span>
@@ -865,7 +845,6 @@ function renderCerradas() {
   html += '</tbody>';
   document.getElementById('table-cerradas').innerHTML = html;
 
-  // Bar chart
   const colors = pos.map(p => p.gpNeta >= 0 ? COLORS.green : COLORS.red);
   makeChart('chart-cerradas', barConfig(pos.map(p => p.valor.split(' ')[0].substring(0,10)), pos.map(p => p.gpNeta), colors));
 }
@@ -913,7 +892,6 @@ async function loadData() {
     STATE.operaciones = parseOperaciones(opsRaw);
     STATE.cerradas = parseCerradas(cerradasRaw);
 
-    // Set default div year to latest
     const years = Object.keys(STATE.dividendos).map(Number).sort();
     if (years.length) STATE.divYear = years[years.length - 1];
 
