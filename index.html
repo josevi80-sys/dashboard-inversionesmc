@@ -23,10 +23,10 @@
   --amber: #fbbf24; --amber-dim: rgba(251,191,36,0.1);
   --purple: #a78bfa; --purple-dim: rgba(167,139,250,0.1);
   --rose: #fb7185;
-  --t1: #f8fafc; --t2: #e2e8f0; --t3: #cbd5e1; --t4: #1e293b;
+  --t1: #f1f5f9; --t2: #94a3b8; --t3: #475569; --t4: #1e293b;
   --radius: 14px; --radius-sm: 8px;
 }
-* { margin: 0; padding: 0; box-sizing: border-box; }
+- { margin: 0; padding: 0; box-sizing: border-box; }
 body {
   font-family: 'IBM Plex Mono', monospace; background: var(--bg);
   color: var(--t1); min-height: 100vh; overflow-x: hidden;
@@ -51,7 +51,7 @@ body::before {
   color: var(--bg); font-family: 'Outfit', sans-serif; box-shadow: 0 0 24px rgba(34,211,238,0.2);
 }
 .header h1 { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
-.header .sub { font-size: 10px; font-weight: 500; color: var(--t3); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+.header .sub { font-size: 10px; color: var(--t3); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
 .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); margin-right: 6px; animation: pulse 2s infinite; }
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
 
@@ -62,7 +62,7 @@ body::before {
   font-weight: 600; font-family: 'IBM Plex Mono', monospace; transition: all 0.25s;
   background: transparent; color: var(--t3);
 }
-.nav button:hover { color: var(--t1); background: var(--bg2); }
+.nav button:hover { color: var(--t2); background: var(--bg2); }
 .nav button.active { background: var(--cyan); color: var(--bg); box-shadow: 0 0 16px rgba(34,211,238,0.25); }
 
 /* ── MAIN ── */
@@ -83,7 +83,7 @@ body::before {
 .kpi.cyan::after { background: var(--cyan); } .kpi.green::after { background: var(--green); }
 .kpi.red::after { background: var(--red); } .kpi.amber::after { background: var(--amber); }
 .kpi.purple::after { background: var(--purple); }
-.kpi-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.4px; color: var(--t3); margin-bottom: 8px; }
+.kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--t3); margin-bottom: 8px; }
 .kpi-value { font-family: 'Outfit', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -1px; }
 .kpi-sub { font-size: 11px; color: var(--t2); margin-top: 4px; }
 .kpi-dot { position: absolute; top: 18px; right: 20px; width: 8px; height: 8px; border-radius: 50%; }
@@ -127,7 +127,7 @@ tr:hover td { background: rgba(34,211,238,0.03); }
 .badge-purple { color: var(--purple); background: var(--purple-dim); }
 .badge-green { color: var(--green); background: var(--green-dim); }
 .badge-red { color: var(--red); background: var(--red-dim); }
-.badge-muted { color: var(--t2); background: rgba(255,255,255,0.06); }
+.badge-muted { color: var(--t2); background: rgba(255,255,255,0.04); }
 
 .gp-pos { color: var(--green); font-weight: 700; }
 .gp-neg { color: var(--red); font-weight: 700; }
@@ -140,7 +140,7 @@ tr:hover td { background: rgba(34,211,238,0.03); }
   padding: 6px 14px; border-radius: 7px; border: 1px solid var(--border); background: var(--card);
   color: var(--t3); font-size: 11px; font-family: inherit; cursor: pointer; transition: all 0.2s;
 }
-.filter-btn:hover { border-color: var(--t3); color: var(--t1); }
+.filter-btn:hover { border-color: var(--t3); color: var(--t2); }
 .filter-btn.active { background: var(--cyan); color: var(--bg); border-color: var(--cyan); }
 
 /* ── RANKING ── */
@@ -209,7 +209,7 @@ tr:hover td { background: rgba(34,211,238,0.03); }
   outline: none; transition: border-color 0.3s; margin-bottom: 12px;
 }
 .login-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34,211,238,0.1); }
-.login-input::placeholder { color: #94a3b8; }
+.login-input::placeholder { color: var(--t3); }
 .login-btn {
   width: 100%; padding: 14px; border-radius: 10px; border: none; cursor: pointer;
   background: linear-gradient(135deg, var(--cyan), #0891b2); color: var(--bg);
@@ -542,7 +542,7 @@ function makeChart(id, config) {
   if (charts[id]) { charts[id].destroy(); }
   const ctx = document.getElementById(id);
   if (!ctx) return;
-  Chart.defaults.color = '#e2e8f0';
+  Chart.defaults.color = '#94a3b8';
   Chart.defaults.borderColor = '#1c2842';
   Chart.defaults.font.family = "'IBM Plex Mono', monospace";
   Chart.defaults.font.size = 11;
@@ -612,7 +612,7 @@ function renderResumen() {
   const totalReturnRatio = (totalAct + divT) / totalInv;
   const cagr = (Math.pow(totalReturnRatio, 1 / anios) - 1) * 100;
 
-  // Dividendos cobrados en lo que va de año
+// Dividendos cobrados en lo que va de año
   const anioActual = hoy.getFullYear();
   const divAnio = STATE.dividendos[anioActual]?.total || 0;
   const mediaMensualAnio = divAnio / (hoy.getMonth() + 1);
@@ -792,7 +792,9 @@ function renderDividendos() {
 }
 
 function findDivItem(activo) {
-  return null;
+  // Return monthly array for an activo from raw parsed data
+  // We'll search through the stored dividend detail
+  return null; // monthly detail not stored per-activo currently, table shows totals
 }
 
 function renderOperaciones() {
